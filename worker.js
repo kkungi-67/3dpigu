@@ -1,4 +1,3 @@
-
 // Render-compatible worker.js
 // Node.js + Cloudflare D1 REST API + WebSocket
 
@@ -114,7 +113,6 @@ async function api(req, res, url) {
     if (url.pathname === "/api/me" && req.method === "GET")
       return json(res, 200, { user: await currentUser(req) });
 
-    // 닉네임 변경
     if (url.pathname === "/api/nickname") {
       if (req.method !== "POST")
         return json(res, 405, { error: "POST 요청만 가능해." });
@@ -132,18 +130,11 @@ async function api(req, res, url) {
       if (nickname.length < 2 || nickname.length > 10)
         return json(res, 400, { error: "닉네임은 2~10자로 정해 줘." });
 
-      await d1(
-        "UPDATE users SET nickname=? WHERE id=?",
-        [nickname, user.id]
-      );
+      await d1("UPDATE users SET nickname=? WHERE id=?", [nickname, user.id]);
 
       return json(res, 200, {
         ok: true,
-        user: {
-          id: user.id,
-          username: user.username,
-          nickname
-        }
+        user: { id: user.id, username: user.username, nickname }
       });
     }
 
@@ -193,24 +184,23 @@ async function api(req, res, url) {
 
         const salt = randomToken();
         const password_hash = await passwordHash(password, salt);
-        const id = crypto.randomUUID();
 
         try {
+          // users.id는 INTEGER PRIMARY KEY이므로 D1이 자동으로 생성하게 둔다.
+          // created_at도 테이블의 DEFAULT CURRENT_TIMESTAMP를 사용한다.
           await d1(
             `INSERT INTO users
-            (id,username,nickname,password_salt,password_hash,created_at)
-            VALUES (?,?,?,?,?,?)`,
-            [id, username, nickname, salt, password_hash, Date.now()]
+            (username,nickname,password_salt,password_hash)
+            VALUES (?,?,?,?)`,
+            [username, nickname, salt, password_hash]
           );
         } catch (err) {
           const message = String(err?.message || err);
           console.error("회원가입 INSERT 오류:", message);
 
-          if (/UNIQUE constraint failed:\s*users\.username/i.test(message) ||
-              /users\.username.*already exists/i.test(message)) {
-            return json(res, 409, {
-              error: "이미 사용 중인 아이디야."
-            });
+          if (/UNIQUE constraint failed:\\s*users\\.username/i.test(message) ||
+              /users\\.username.*already exists/i.test(message)) {
+            return json(res, 409, { error: "이미 사용 중인 아이디야." });
           }
 
           return json(res, 500, {
@@ -218,7 +208,14 @@ async function api(req, res, url) {
           });
         }
 
-        user = { id, username, nickname };
+        // 자동 생성된 정수 ID를 다시 읽어 세션의 user_id에 사용한다.
+        user = await first(
+          "SELECT id,username,nickname FROM users WHERE username=? LIMIT 1",
+          [username]
+        );
+
+        if (!user)
+          throw new Error("회원가입은 됐지만 생성된 계정을 다시 찾지 못했어.");
 
       } else {
         const row = await first(
@@ -228,9 +225,7 @@ async function api(req, res, url) {
 
         if (!row ||
             await passwordHash(password, row.password_salt) !== row.password_hash) {
-          return json(res, 401, {
-            error: "아이디나 비밀번호를 확인해 줘."
-          });
+          return json(res, 401, { error: "아이디나 비밀번호를 확인해 줘." });
         }
 
         user = {
