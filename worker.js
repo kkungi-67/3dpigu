@@ -360,7 +360,7 @@ function staticFile(req, res, url) {
   setInterval(addNicknameButton, 500);
 })();
 </script>`;
-        html = html.replace("</body>", nicknameUi + "\\n</body>");
+        html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n</body>");
         res.end(html);
       });
       return;
