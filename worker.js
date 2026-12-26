@@ -360,6 +360,9 @@ function staticFile(req, res, url) {
   setInterval(addNicknameButton, 500);
 })();
 </script>`;
+        html = html.replace('    room.onPeers(ch=>{lobbyPeers=ch.peers;', '    window.__kkungChatSetRoom("lobby",nick);\n    room.onPeers(ch=>{lobbyPeers=ch.peers;');
+        html = html.replace('  try{nr=await room.join(id)}catch(e)', '  try{nr=await room.join(id);window.__kkungChatSetRoom(id,nick)}catch(e)');
+        html = html.replace('function toLobby(){', 'function toLobby(){window.__kkungChatSetRoom("lobby",nick);');
         html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n<script src=\"/chat.js\"></script>\n</body>");
         res.end(html);
       });
