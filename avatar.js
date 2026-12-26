@@ -41,7 +41,7 @@
     }
   }
   function typeFor(name){return byName.get(String(name||''))||((String(name||'')===String(window.__kkungNick||''))?selected:'human')}
-  function refresh(){for(const item of created)decorate(item.c,typeFor(item.name))}
+  function refresh(){for(const item of created)decorate(item.c,item.idx===99?selected:typeFor(item.name))}
   function install(){
     const box=document.getElementById('deviceBox');
     if(box&&!document.getElementById('avatarPicker')){
@@ -68,22 +68,31 @@
   const oldMake=window.makeChar;
   if(typeof oldMake==='function'){
     window.makeChar=function(...args){
-      const c=oldMake.apply(this,args);created.push({c,name:args[6]});
+      const c=oldMake.apply(this,args);created.push({c,name:args[6],idx:args[1]});
       decorate(c,args[1]===99?selected:typeFor(args[6]));return c;
     };
+  }
+  function wrapRoom(r){
+    if(!r||r.__kkungWrapped)return r;
+    r.__kkungWrapped=true;
+    const oldOn=r.onPeers;
+    if(typeof oldOn==='function')r.onPeers=function(cb){return oldOn.call(r,ch=>{
+      window.__kkungPeerList=ch.peers||[];
+      for(const p of ch.peers||[]){const pr=p.presence||{};if(pr.nm&&allowed.includes(pr.av))byName.set(String(pr.nm),pr.av)}
+      refresh();cb(ch);
+    })};
+    const oldPresence=r.presence;
+    if(typeof oldPresence==='function')r.presence=async patch=>oldPresence.call(r,Object.assign({},patch,{av:selected}));
+    return r;
   }
   const oldConnect=window.connectNet;
   if(typeof oldConnect==='function'){
     window.connectNet=async function(){
       const r=await oldConnect.apply(this,arguments);
       if(!r)return r;
-      const oldOn=r.onPeers;
-      r.onPeers=function(cb){return oldOn.call(r,ch=>{
-        window.__kkungPeerList=ch.peers||[];for(const p of ch.peers||[]){const pr=p.presence||{};if(pr.nm&&allowed.includes(pr.av))byName.set(String(pr.nm),pr.av)}
-        refresh();cb(ch);
-      })};
-      const oldPresence=r.presence;
-      r.presence=async patch=>{const merged=Object.assign({},patch,{av:selected});return oldPresence.call(r,merged)};
+      const oldJoin=r.join;
+      if(typeof oldJoin==='function')r.join=async function(id){return wrapRoom(await oldJoin.call(r,id))};
+      wrapRoom(r);
       window.__kkungRoomPresence=patch=>r.presence(patch);
       return r;
     };
