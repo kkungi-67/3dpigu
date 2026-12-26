@@ -69,7 +69,7 @@
   if(typeof oldMake==='function'){
     window.makeChar=function(...args){
       const c=oldMake.apply(this,args);created.push({c,name:args[6]});
-      decorate(c,typeFor(args[6]));return c;
+      decorate(c,args[1]===99?selected:typeFor(args[6]));return c;
     };
   }
   const oldConnect=window.connectNet;
@@ -79,7 +79,7 @@
       if(!r)return r;
       const oldOn=r.onPeers;
       r.onPeers=function(cb){return oldOn.call(r,ch=>{
-        for(const p of ch.peers||[]){const pr=p.presence||{};if(pr.nm&&allowed.includes(pr.av))byName.set(String(pr.nm),pr.av)}
+        window.__kkungPeerList=ch.peers||[];for(const p of ch.peers||[]){const pr=p.presence||{};if(pr.nm&&allowed.includes(pr.av))byName.set(String(pr.nm),pr.av)}
         refresh();cb(ch);
       })};
       const oldPresence=r.presence;
