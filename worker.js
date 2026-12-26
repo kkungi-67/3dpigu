@@ -360,7 +360,7 @@ function staticFile(req, res, url) {
   setInterval(addNicknameButton, 500);
 })();
 </script>`;
-        html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n</body>");
+        html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n<script src=\"/chat.js\"></script>\n</body>");
         res.end(html);
       });
       return;
@@ -415,7 +415,7 @@ function leave(id, name) {
 
 wss.on("connection", ws => {
   const id = crypto.randomUUID().replace(/-/g, "");
-  const peer = { ws, rooms: new Set() };
+  const peer = { ws, rooms: new Set(), lastChatAt: 0 };
 
   peers.set(id, peer);
   send(ws, { t: "hello", id });
@@ -474,6 +474,30 @@ wss.on("connection", ws => {
         peer: id,
         patch
       });
+    }
+
+    if (msg.t === "chat" &&
+        typeof msg.room === "string" &&
+        peer.rooms.has(msg.room)) {
+      const text = typeof msg.text === "string"
+        ? msg.text.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 120)
+        : "";
+      const name = typeof msg.name === "string"
+        ? msg.name.replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 10)
+        : "플레이어";
+      const now = Date.now();
+      if (!text || now - peer.lastChatAt < 700) return;
+      peer.lastChatAt = now;
+      const room = rooms.get(msg.room);
+      if (!room) return;
+      for (const memberId of room.keys()) {
+        const member = peers.get(memberId);
+        if (member) send(member.ws, {
+          t: "chat", room: msg.room, name: name || "플레이어",
+          text, at: now, own: memberId === id
+        });
+      }
+      return;
     }
 
     if (msg.t === "leave" && typeof msg.room === "string")
