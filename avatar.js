@@ -10,42 +10,60 @@
     type=allowed.includes(type)?type:'human';
     if(c.__kkungAvatar===type)return;
     if(c.__kkungDecor){c.parts.g.remove(c.__kkungDecor);c.__kkungDecor=null}
+    if(c.__kkungOriginalMaterials){
+      for(const [mesh,material] of c.__kkungOriginalMaterials)mesh.material=material;
+    }
     c.__kkungAvatar=type;
     if(type==='human')return;
+    const fur=type==='cat'?0x68717d:0x9b704e;
+    // Coat the original body, arms and legs while keeping their shapes and animation.
+    c.__kkungOriginalMaterials=[];
+    c.parts.g.traverse(obj=>{
+      if(obj.isMesh && obj.material){
+        c.__kkungOriginalMaterials.push([obj,obj.material]);
+        obj.material=obj.material.clone();
+        obj.material.color.setHex(fur);
+      }
+    });
     const g=new THREE.Group(),head=c.parts.head;
     c.__kkungDecor=g;c.parts.g.add(g);
     const mat=color=>new THREE.MeshLambertMaterial({color});
     const add=(parent,geo,color,x,y,z,rx=0,ry=0,rz=0)=>{
       const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parent.add(m);return m;
     };
-    // Attach ears and face to the head pivot so they follow head animation.
+    // Soft chest patch gives the animal a coat-like silhouette.
+    add(g,new THREE.SphereGeometry(.38,16,12),type==='cat'?0x9da5af:0xd9b991,0,1.48,.265).scale.set(1.05,1.25,.42);
     if(type==='cat'){
-      const fur=0x626b78,pink=0xf3a4b8;
+      const pink=0xf0a0b6;
       for(const x of [-.25,.25]){
         add(head,new THREE.ConeGeometry(.19,.43,4),fur,x,.88,0,0,0,x<0?-.18:.18);
         add(head,new THREE.ConeGeometry(.105,.27,4),pink,x,.89,.105,0,0,x<0?-.18:.18);
       }
-      add(head,new THREE.BoxGeometry(.70,.64,.045),fur,0,.39,.425);
-      for(const x of [-.18,.18])add(head,new THREE.SphereGeometry(.045,10,8),0xffffff,x,.49,.46);
-      for(const x of [-.18,.18])add(head,new THREE.SphereGeometry(.022,8,6),0x171717,x,.49,.485);
-      add(head,new THREE.SphereGeometry(.045,8,6),pink,0,.30,.47);
+      add(head,new THREE.SphereGeometry(.36,16,12),fur,0,.39,.24).scale.set(1.02,.93,.55);
+      for(const x of [-.17,.17]){
+        add(head,new THREE.SphereGeometry(.075,12,10),0xf5f1d8,x,.49,.43);
+        add(head,new THREE.SphereGeometry(.035,10,8),0x17202a,x,.49,.49);
+      }
+      add(head,new THREE.SphereGeometry(.055,10,8),pink,0,.30,.49);
+      add(head,new THREE.BoxGeometry(.16,.018,.012),0x30343b,-.25,.29,.48,0,0,-.12);
+      add(head,new THREE.BoxGeometry(.16,.018,.012),0x30343b,.25,.29,.48,0,0,.12);
       for(const x of [-1,1]){
-        add(head,new THREE.BoxGeometry(.18,.018,.012),0xe6e6e6,x*.28,.30,.47,0,0,x*.12);
-        add(head,new THREE.BoxGeometry(.18,.018,.012),0xe6e6e6,x*.28,.25,.47,0,0,-x*.12);
+        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.30,.31,.47,0,0,x*.10);
+        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.30,.25,.47,0,0,-x*.10);
       }
-      const tail=new THREE.Group();tail.position.set(0,1.05,-.29);g.add(tail);
-      for(let i=0;i<4;i++)add(tail,new THREE.SphereGeometry(.105-i*.012,10,8),fur,0,.12+i*.15,-i*.045,0,0,0);
+      const tail=new THREE.Group();tail.position.set(0,1.02,-.30);g.add(tail);
+      for(let i=0;i<5;i++)add(tail,new THREE.SphereGeometry(.105-i*.009,10,8),fur,0,.10+i*.14,-i*.04);
     }else{
-      const brown=0x986b49,inner=0xd69a91;
+      const inner=0xd69a91;
       for(const x of [-.39,.39]){
-        add(head,new THREE.SphereGeometry(.17,12,10),brown,x,.38,.015,0,0,x<0?-.3:.3).scale.set(.72,1.5,.65);
-        add(head,new THREE.SphereGeometry(.085,10,8),inner,x,.39,.12).scale.set(.8,1.3,.5);
+        add(head,new THREE.SphereGeometry(.18,12,10),fur,x,.39,.015,0,0,x<0?-.35:.35).scale.set(.72,1.5,.65);
+        add(head,new THREE.SphereGeometry(.09,10,8),inner,x,.40,.12).scale.set(.8,1.3,.5);
       }
-      add(head,new THREE.BoxGeometry(.70,.64,.045),0xd9b58e,0,.39,.425);
-      for(const x of [-.17,.17])add(head,new THREE.SphereGeometry(.035,10,8),0x171717,x,.51,.46);
-      add(head,new THREE.SphereGeometry(.13,12,10),0xe7c9a7,0,.25,.48).scale.set(1.35,.78,.7);
-      add(head,new THREE.SphereGeometry(.055,10,8),0x252020,0,.29,.56);
-      const tail=add(g,new THREE.SphereGeometry(.19,12,10),brown,0,1.1,-.36);
+      add(head,new THREE.SphereGeometry(.36,16,12),fur,0,.39,.24).scale.set(1.02,.93,.55);
+      for(const x of [-.17,.17])add(head,new THREE.SphereGeometry(.045,10,8),0x171717,x,.51,.46);
+      add(head,new THREE.SphereGeometry(.18,14,10),0xe6c99e,0,.25,.48).scale.set(1.35,.82,.72);
+      add(head,new THREE.SphereGeometry(.065,10,8),0x242020,0,.31,.59);
+      const tail=add(g,new THREE.SphereGeometry(.19,12,10),fur,0,1.08,-.36);
       tail.scale.set(.7,1.5,.7);tail.rotation.z=-.35;
     }
   }
