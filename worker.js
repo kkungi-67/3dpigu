@@ -298,6 +298,74 @@ function staticFile(req, res, url) {
         "application/octet-stream"
     });
 
+    if (path.extname(file).toLowerCase() === ".html") {
+      fs.readFile(file, "utf8", (readErr, html) => {
+        if (readErr) {
+          res.writeHead(500);
+          return res.end("Could not read page");
+        }
+
+        const nicknameUi = `
+<script>
+(() => {
+  function addNicknameButton() {
+    const box = document.getElementById("welcomeBox");
+    const logout = document.getElementById("logout");
+    if (!box || !logout || document.getElementById("changeNickname")) return;
+
+    const button = document.createElement("button");
+    button.id = "changeNickname";
+    button.type = "button";
+    button.className = "s";
+    button.textContent = "✏️ 닉네임 바꾸기";
+    button.style.cssText = "width:100%;margin-bottom:10px";
+    button.addEventListener("click", async () => {
+      const next = window.prompt("새 닉네임을 입력해 줘 (2~10자):");
+      if (next === null) return;
+      const nickname = next.trim();
+      if (nickname.length < 2 || nickname.length > 10) {
+        alert("닉네임은 2~10자로 입력해 줘.");
+        return;
+      }
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/nickname", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nickname })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "닉네임 변경에 실패했어.");
+        alert("닉네임이 변경됐어!");
+        location.reload();
+      } catch (error) {
+        alert(error.message || "닉네임 변경에 실패했어.");
+        button.disabled = false;
+      }
+    });
+    logout.insertAdjacentElement("beforebegin", button);
+  }
+
+  const observer = new MutationObserver(addNicknameButton);
+  function start() {
+    const box = document.getElementById("welcomeBox");
+    if (box) observer.observe(box, { attributes: true, childList: true, subtree: true });
+    addNicknameButton();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+  setInterval(addNicknameButton, 500);
+})();
+</script>`;
+        html = html.replace("</body>", nicknameUi + "\\n</body>");
+        res.end(html);
+      });
+      return;
+    }
+
     fs.createReadStream(file).pipe(res);
   });
 }
