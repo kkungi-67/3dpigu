@@ -51,9 +51,9 @@ const routines=[
   P.armL.rotation.set(-.65,0,.75);
   P.elL.rotation.set(-.65,0,.0);
   // 오른팔은 어깨에서 위쪽·안쪽으로 들어 이마 앞에 오게 한다.
-  P.armR.position.set(.48,2.05,.28);
-  P.armR.rotation.set(-.45,0,-2.35);
-  P.elR.rotation.set(-.35,0,-.2);
+  P.armR.position.set(.78,2.08,.42);
+  P.armR.rotation.set(-.75,0,-1.85);
+  P.elR.rotation.set(-.55,0,-.45);
   // 양발을 캐릭터 정면으로 번갈아 찬다.
   P.legL.rotation.set(-.12-Math.max(0,a)*1.25,0,0);
   P.legR.rotation.set(-.12-Math.max(0,-a)*1.25,0,0);
