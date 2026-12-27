@@ -22,23 +22,51 @@ menu.querySelector('#keStop').addEventListener('click',()=>{play(0);menu.hidden=
 // Replace the base animation with 30 lightweight, original procedural dance loops.
 const baseAnim=window.animChar;
 if(typeof baseAnim==='function')window.animChar=function(c,dt){
- baseAnim(c,dt);const id=Number(c.em)||0;if(id<1||id>30||!c.alive)return;
- const p=c.parts,t=(Number(c.emT)||0)*Math.PI*2, a=Math.sin(t*2.2),b=Math.cos(t*2.2),q=Math.sin(t*4.4),r=Math.cos(t*1.1),k=id%10;
- c.spd=0;
- switch(k){
-  case 1:p.armL.rotation.set(-1.7+a*.35,0,-.75);p.armR.rotation.set(-1.7-a*.35,0,.75);p.legL.rotation.x=q*.48;p.legR.rotation.x=-q*.48;break;
-  case 2:p.armL.rotation.set(-2.7,0,-.25+a*.3);p.armR.rotation.set(-2.7,0,.25-a*.3);p.head.rotation.y=a*.25;break;
-  case 3:p.armL.rotation.set(-1.1,0,-1.15);p.armR.rotation.set(-1.1,0,1.15);p.head.rotation.z=a*.2;break;
-  case 4:p.armL.rotation.set(-.7+a,0,-.9);p.armR.rotation.set(-.7-a,0,.9);p.legL.rotation.x=q*.35;p.legR.rotation.x=-q*.35;break;
-  case 5:p.armL.rotation.set(-2.6,0,-.15);p.armR.rotation.set(-2.6,0,.15);c.parts.g.position.y=.16+Math.abs(a)*.22;break;
-  case 6:p.armL.rotation.set(-.4,0,-1.3);p.armR.rotation.set(-.4,0,1.3);p.legL.rotation.x=-.35;p.legR.rotation.x=.35;c.parts.g.rotation.y=c.face+a*.18;break;
-  case 7:p.armL.rotation.set(-1.2,0,-.9+a*.25);p.armR.rotation.set(-1.2,0,.9-a*.25);p.legL.rotation.x=-q*.55;p.legR.rotation.x=q*.55;break;
-  case 8:p.armL.rotation.set(-1.9+a*.3,0,-.4);p.armR.rotation.set(-1.9-a*.3,0,.4);p.head.rotation.z=a*.22;break;
-  case 9:p.armL.rotation.set(-2.5,0,-.8);p.armR.rotation.set(-.4,0,.7);p.head.rotation.z=.12*a;break;
-  default:p.armL.rotation.set(-1.3+a*.6,0,-.8);p.armR.rotation.set(-1.3-a*.6,0,.8);p.legL.rotation.x=q*.5;p.legR.rotation.x=-q*.5;c.parts.g.position.y=.08+Math.abs(a)*.12;
+ const id=Number(c.em)||0;
+ // Moving cancels the emote; only the local player sends the stop event.
+ if(id>0&&c.spd>0.22){
+   c.em=0;c.emT=0;
+   if(typeof player!=='undefined'&&c===player&&typeof nr!=='undefined'&&nr&&nr.presence)
+     nr.presence({ek:0,ec:Date.now()}).catch(()=>{});
  }
- // Each emote gets a slightly different rhythm and torso sway.
- c.parts.g.rotation.z=Math.sin(t*(1+(id%4)*.15))*((id%3)+1)*.045;
- c.parts.head.rotation.y+=Math.sin(t+id)*.12;
-};
-})();
+ baseAnim(c,dt);
+ const dance=Number(c.em)||0;if(dance<1||dance>30||!c.alive)return;
+ const p=c.parts,t=(Number(c.emT)||0)*Math.PI*2;
+ const a=Math.sin(t),b=Math.cos(t),q=Math.sin(2*t),r=Math.cos(2*t),u=Math.sin(3*t);
+ const arms=(lx,rx,lz=0,rz=0)=>{p.armL.rotation.set(lx,0,lz);p.armR.rotation.set(rx,0,rz)};
+ const legs=(lx,rx,lz=0,rz=0)=>{p.legL.rotation.set(lx,0,lz);p.legR.rotation.set(rx,0,rz)};
+ switch(dance){
+ case 1: arms(-2.7,-2.7,-.18,.18);legs(q*.5,-q*.5);p.head.rotation.z=a*.16;break;
+ case 2: arms(-.2,-2.9,-1.35,.15);legs(-.25,.25);p.head.rotation.y=a*.45;break;
+ case 3: arms(-1.7,-1.7,-1.2,1.2);legs(-.15,.15);p.head.rotation.z=.3*a;break;
+ case 4: arms(-2.4,-.3,-.8,.9);legs(-.5,.15);p.head.rotation.z=.2*b;break;
+ case 5: arms(-.1,-.1,-1.5,1.5);legs(q*.3,-q*.3);p.head.rotation.y=.25*a;break;
+ case 6: arms(-2.9,-.2,-.1,1.25);legs(-.65,.2);p.head.rotation.z=-.2;break;
+ case 7: arms(-1.2,-2.8,-1.25,.15);legs(.35,-.35);p.head.rotation.y=-.4;break;
+ case 8: arms(-2.2,-2.2,-1.4,1.4);legs(-.7,.1);p.head.rotation.x=.2;break;
+ case 9: arms(-.8,-2.5,-1.4,.3);legs(q*.65,-q*.2);p.head.rotation.z=.25*a;break;
+ case 10: arms(-2.8,-.4,-.2,1.3);legs(.2,-.65);p.head.rotation.y=.5*a;break;
+ case 11: arms(-1.4,-1.4,-1.5,1.5);legs(-.1,.1);p.head.rotation.z=.35*q;break;
+ case 12: arms(-2.5,-.4,-1.2,.2);legs(-.3,.55);p.head.rotation.x=-.25;break;
+ case 13: arms(-.15,-.15,-1.55,1.55);legs(-.4,-.4);p.head.rotation.y=.35*b;break;
+ case 14: arms(-2.2,-.8,-.7,1.2);legs(-.75,.5);p.head.rotation.z=-.28*a;break;
+ case 15: arms(-.6,-2.7,-1.1,.2);legs(.5,-.5);p.head.rotation.y=.55;break;
+ case 16: arms(-2.9,-2.9,-.9,.9);legs(-.2,.2);p.head.rotation.x=.35*a;break;
+ case 17: arms(-1.0,-1.0,-1.5,1.5);legs(q*.8,-q*.8);p.head.rotation.z=.18*r;break;
+ case 18: arms(-2.6,-.2,-.4,1.5);legs(-.6,.65);p.head.rotation.y=-.5*a;break;
+ case 19: arms(-.2,-2.6,-1.5,.4);legs(.65,-.6);p.head.rotation.y=.5*a;break;
+ case 20: arms(-1.8,-.3,-1.4,.6);legs(-.2,.7);p.head.rotation.z=.4;break;
+ case 21: arms(-2.4,-2.4,-1.5,1.5);legs(-.9,.4);p.head.rotation.x=-.3;break;
+ case 22: arms(-.4,-2.8,-.2,1.4);legs(q*.35,-q*.35);p.head.rotation.z=.35*q;break;
+ case 23: arms(-2.8,-.8,-1.3,.1);legs(-.45,.45);p.head.rotation.y=-.6;break;
+ case 24: arms(-1.2,-2.7,-.4,1.4);legs(.2,-.7);p.head.rotation.x=.35;break;
+ case 25: arms(-2.0,-2.0,-1.5,1.5);legs(-.1,.8);p.head.rotation.z=-.45;break;
+ case 26: arms(-.1,-2.4,-1.4,.2);legs(-.8,.15);p.head.rotation.y=.7*a;break;
+ case 27: arms(-2.7,-.1,-.3,1.5);legs(.15,-.8);p.head.rotation.z=.3;break;
+ case 28: arms(-1.5,-.5,-1.5,1.5);legs(q*.55,-q*.55);p.head.rotation.x=.2*b;break;
+ case 29: arms(-2.9,-1.6,-.8,.8);legs(-.45,.45);p.head.rotation.y=.4*q;break;
+ case 30: arms(-2.5,-2.5,-1.5,1.5);legs(-.7,.7);p.head.rotation.z=.25*u;break;
+ }
+ p.g.rotation.z=Math.sin(t*(1+(dance%5)*.13))*((dance%4)+1)*.045;
+ p.g.rotation.y=c.face+Math.sin(t+ dance)*.12;
+};})();
