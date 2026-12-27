@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 if(window.__kkungEmotesReady)return;window.__kkungEmotesReady=true;
-const names=['티배깅 바운스','로봇 댄스','디스코 포인트','좌우 흔들기','팔 휘젓기','승리 점프','슬로우 그루브','문워크 흉내','어깨 들썩','손 흔들기','엉덩이 흔들기','팔 교차','손 머리 위로','좌우 스텝','빙글 턴','쿵짝 댄스','작은 바운스','힙합 그루브','팔 파도','슈퍼스타 포즈','토끼 점프','기계 고장','쿨한 인사','손뼉 댄스','한쪽 기울기','스피드 스텝','축하 세리머니','흔들흔들','피날레 포즈','랜덤 파티'];
-const icons=['😏','🤖','🪩','↔️','🙌','🏆','🕺','🌙','💃','👋','🍑','❎','🙆','👟','🌀','🥁','🐇','🎧','🌊','⭐','🐰','⚙️','😎','👏','↗️','⚡','🎉','〰️','✨','🎊'];
+const names=['크리스 크로스 (랫댄스)','야채','셀카','좌우 흔들기','팔 휘젓기','승리 점프','슬로우 그루브','문워크 흉내','어깨 들썩','손 흔들기','엉덩이 흔들기','팔 교차','손 머리 위로','좌우 스텝','빙글 턴','쿵짝 댄스','작은 바운스','힙합 그루브','팔 파도','슈퍼스타 포즈','토끼 점프','기계 고장','쿨한 인사','손뼉 댄스','한쪽 기울기','스피드 스텝','축하 세리머니','흔들흔들','피날레 포즈','랜덤 파티'];
+const icons=['🕺','🥕','🤳','↔️','🙌','🏆','🕺','🌙','💃','👋','🍑','❎','🙆','👟','🌀','🥁','🐇','🎧','🌊','⭐','🐰','⚙️','😎','👏','↗️','⚡','🎉','〰️','✨','🎊'];
 const style=document.createElement('style');style.textContent='#kkungEmoteButton{position:fixed;right:12px;bottom:14px;z-index:10003;background:#263653;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 15px;font:700 14px system-ui;box-shadow:0 3px 12px #0005}#kkungEmoteMenu{position:fixed;right:12px;bottom:62px;z-index:10003;width:min(300px,calc(100vw - 24px));max-height:min(62vh,470px);overflow:auto;background:#172033f5;color:#fff;border:1px solid #ffffff45;border-radius:14px;padding:10px;box-shadow:0 6px 24px #0007}#kkungEmoteMenu[hidden]{display:none}#kkungEmoteMenu .keHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800}#kkungEmoteMenu .keGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#kkungEmoteMenu button{border:0;border-radius:8px;background:#344563;color:#fff;padding:9px 6px;font:600 12px system-ui;text-align:left}#kkungEmoteMenu button:active{background:#526b96}#kkungEmoteMenu .keStop{background:#8b3434}@media(max-width:700px){#kkungEmoteButton{right:10px;top:58px;bottom:auto;padding:9px 12px}#kkungEmoteMenu{right:10px;top:104px;bottom:auto;width:min(270px,calc(100vw - 20px));max-height:52vh}}';document.head.appendChild(style);
 const button=document.createElement('button');button.id='kkungEmoteButton';button.type='button';button.textContent='🕺 이모트';
 const menu=document.createElement('div');menu.id='kkungEmoteMenu';menu.hidden=true;
@@ -36,9 +36,9 @@ if(typeof baseAnim==='function')window.animChar=function(c,dt){
  const arms=(lx,rx,lz=0,rz=0)=>{p.armL.rotation.set(lx,0,lz);p.armR.rotation.set(rx,0,rz)};
  const legs=(lx,rx,lz=0,rz=0)=>{p.legL.rotation.set(lx,0,lz);p.legR.rotation.set(rx,0,rz)};
  switch(dance){
- case 1: arms(-2.7,-2.7,-.18,.18);legs(q*.5,-q*.5);p.head.rotation.z=a*.16;break;
- case 2: arms(-.2,-2.9,-1.35,.15);legs(-.25,.25);p.head.rotation.y=a*.45;break;
- case 3: arms(-1.7,-1.7,-1.2,1.2);legs(-.15,.15);p.head.rotation.z=.3*a;break;
+ case 1: {const cross=Math.sin(t*2.4);arms(-1.25+cross*.3,-1.25-cross*.3,cross>.0?-1.25:.55,cross>.0?.55:1.25);legs(q*.22,-q*.22);p.head.rotation.z=.12*cross;break;}
+ case 2: {const up=Math.sin(t*2)>0;arms(-.25,-.25,up?-1.45:.25,up?-.25:1.45);legs(.08,-.08);p.head.rotation.y=.08*a;break;}
+ case 3: arms(-2.65,-.55,-.45,1.25);legs(-.12,.12);p.head.rotation.y=.22;p.head.rotation.z=.08*a;break;
  case 4: arms(-2.4,-.3,-.8,.9);legs(-.5,.15);p.head.rotation.z=.2*b;break;
  case 5: arms(-.1,-.1,-1.5,1.5);legs(q*.3,-q*.3);p.head.rotation.y=.25*a;break;
  case 6: arms(-2.9,-.2,-.1,1.25);legs(-.65,.2);p.head.rotation.z=-.2;break;
