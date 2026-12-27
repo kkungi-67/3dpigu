@@ -50,10 +50,11 @@ const routines=[
   P.armR.rotation.set(-2.75,0,.85);
   P.elL.rotation.x=-.35;
   P.elR.rotation.x=-.25;
-  P.legL.rotation.x=.18+Math.max(0,a)*.95;
-  P.legR.rotation.x=.18+Math.max(0,-a)*.95;
-  P.knL.rotation.x=-Math.max(0,a)*.35;
-  P.knR.rotation.x=-Math.max(0,-a)*.35;
+  // 캐릭터가 바라보는 앞쪽으로 왼발, 오른발을 번갈아 뻗어 찬다.
+  P.legL.rotation.x=-.08-Math.max(0,a)*1.15;
+  P.legR.rotation.x=-.08-Math.max(0,-a)*1.15;
+  P.knL.rotation.x=Math.max(0,a)*.45;
+  P.knR.rotation.x=Math.max(0,-a)*.45;
   P.head.rotation.set(.08,0,.04*b);
   P.g.rotation.z=.045*b;
   P.g.position.y=.04+Math.abs(a)*.055;
