@@ -13,8 +13,8 @@ names.forEach((name,i)=>{const b=document.createElement('button');b.type='button
 function play(id){
  if(typeof window.setEmote!=='function')return;
  const n=id|0;
- if(window.mode==='lobby'&&window.lobbyMe){window.setEmote(window.lobbyMe,n);if(window.room&&window.room.presence)window.room.presence({em:n,ek:n,ec:Date.now()}).catch(()=>{});}
- else if(window.mode==='game'&&window.player){window.setEmote(window.player,n);if(window.nr&&window.nr.presence)window.nr.presence({ek:n,ec:Date.now()}).catch(()=>{});}
+ if(typeof mode!=='undefined'&&mode==='lobby'&&typeof lobbyMe!=='undefined'&&lobbyMe){setEmote(lobbyMe,n);if(typeof lobbyP==='function')lobbyP({em:n,ek:n,ec:Date.now()});}
+ else if(typeof mode!=='undefined'&&mode==='game'&&typeof player!=='undefined'&&player){setEmote(player,n);if(typeof nr!=='undefined'&&nr&&nr.presence)nr.presence({ek:n,ec:Date.now()}).catch(()=>{});}
 }
 button.addEventListener('click',()=>{menu.hidden=!menu.hidden;button.textContent=menu.hidden?'🕺 이모트':'✖ 닫기'});
 menu.querySelector('#keClose').addEventListener('click',()=>{menu.hidden=true;button.textContent='🕺 이모트'});
