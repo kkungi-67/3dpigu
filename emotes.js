@@ -19,85 +19,84 @@ function play(id){
 button.addEventListener('click',()=>{menu.hidden=!menu.hidden;button.textContent=menu.hidden?'🕺 이모트':'✖ 닫기'});
 menu.querySelector('#keClose').addEventListener('click',()=>{menu.hidden=true;button.textContent='🕺 이모트'});
 menu.querySelector('#keStop').addEventListener('click',()=>{play(0);menu.hidden=true;button.textContent='🕺 이모트'});
-// Replace the base animation with 30 lightweight, original procedural dance loops.
+// 30가지 춤을 박자별 동작으로 재구성한다.
 const baseAnim=window.animChar;
-if(typeof baseAnim==='function')window.animChar=function(c,dt){
+function dancePose(P, vals, t){
+ const [lx,rx,lz,rz,ll,rr,lean,head,elL,elR,kL,kR,bounce]=vals;
+ const a=Math.sin(t),b=Math.cos(t),q=Math.sin(2*t),r=Math.cos(2*t);
+ P.armL.rotation.set(lx+a*.16,0,lz+q*.12);
+ P.armR.rotation.set(rx-b*.16,0,rz-r*.12);
+ P.legL.rotation.set(ll+q*.24,0,0);
+ P.legR.rotation.set(rr-q*.24,0,0);
+ P.elL.rotation.x=elL+Math.max(0,a)*.24;
+ P.elR.rotation.x=elR+Math.max(0,-a)*.24;
+ P.knL.rotation.x=kL+Math.max(0,-q)*.3;
+ P.knR.rotation.x=kR+Math.max(0,q)*.3;
+ P.head.rotation.set(.06*b,head+a*.08,lean*.45);
+ P.g.rotation.z=lean+a*.055;
+ P.g.position.y=.035+Math.abs(Math.sin(t*2))*bounce;
+}
+const routines=[
+ // 1 L을 가져가: 한 손은 머리 위 L, 다른 손은 허리, 무릎 바운스
+ (P,t)=>{const a=Math.sin(t*2),b=Math.cos(t*2);P.lprop.visible=true;dancePose(P,[-2.75,-.35,-.18,1.22,-.25,.18,.22,.1,-.35,-.2,.3,.05,.07],t);P.armL.rotation.z=-.25+a*.08;P.armR.rotation.z=1.18;P.legL.rotation.x=-.25+Math.max(0,a)*.35;P.legR.rotation.x=.12-Math.max(0,-a)*.35;P.head.rotation.z=.13*b;},
+ // 2 야채: 양팔을 번갈아 위아래로 크게
+ (P,t)=>{const a=Math.sin(t*2.5);P.armL.rotation.set(a>0?-2.8:-.2,0,a>0?-.9:-.15);P.armR.rotation.set(a>0?-.2:-2.8,0,a>0?.15:1.0);P.elL.rotation.x=-.45;P.elR.rotation.x=-.45;P.legL.rotation.x=.16*a;P.legR.rotation.x=-.16*a;P.g.rotation.z=.08*a;P.g.position.y=.04+Math.abs(a)*.04;P.head.rotation.z=-.1*a;},
+ // 3 셀카: 팔을 카메라처럼 들고 고개 각도와 무릎 포즈 교대
+ (P,t)=>{const a=Math.sin(t);P.armL.rotation.set(-2.65,0,-.55);P.armR.rotation.set(-.45+a*.18,0,1.28);P.elR.rotation.x=-.25;P.legL.rotation.x=-.18;P.legR.rotation.x=.28;P.head.rotation.set(.12,.25+.12*a,.12*a);P.g.rotation.z=.05*a;},
+ (P,t)=>dancePose(P,[-1.5,-.35,-1.25,1.0,-.35,.4,.28,.18,-.4,-.2,.2,-.15,.1],t*1.25),
+ (P,t)=>dancePose(P,[-.25,-2.7,-1.45,.2,.5,-.45,-.2,-.2,-.2,-.5,-.1,.35,.08],t*1.7),
+ (P,t)=>dancePose(P,[-2.6,-2.4,-.35,.35,-.7,.35,.05,.25,-.5,-.5,.45,-.1,.13],t*1.1),
+ (P,t)=>dancePose(P,[-1.0,-2.8,-1.2,.15,.3,-.65,.35,-.35,-.25,-.45,.1,.4,.05],t*.8),
+ (P,t)=>dancePose(P,[-2.8,-.2,-.1,1.45,-.25,.55,-.32,.3,-.15,-.5,.35,-.1,.09],t*1.9),
+ (P,t)=>dancePose(P,[-.7,-2.7,-1.4,.1,-.6,.1,.2,.5,-.5,-.1,.4,.1,.12],t*1.35),
+ (P,t)=>dancePose(P,[-1.8,-1.8,-1.5,1.5,.05,-.05,.42,.1,-.2,-.2,.2,.2,.04],t*2.1),
+ (P,t)=>dancePose(P,[-2.9,-.5,-.2,1.2,-.5,.35,-.1,-.4,-.5,-.1,.4,-.2,.1],t*1.55),
+ (P,t)=>dancePose(P,[-.2,-.2,-1.55,1.55,-.2,-.2,.1,.35,-.35,-.35,.2,.2,.06],t*.95),
+ (P,t)=>dancePose(P,[-2.1,-.8,-.8,1.1,-.8,.5,.18,-.2,-.1,-.45,.6,-.2,.12],t*1.8),
+ (P,t)=>dancePose(P,[-.5,-2.9,-1.3,.1,.4,-.7,-.28,.4,-.2,-.4,-.1,.5,.08],t*1.3),
+ (P,t)=>dancePose(P,[-2.7,-2.7,-1.1,1.1,.1,.1,.05,0,-.6,-.6,.1,.1,.14],t*2.3),
+ (P,t)=>dancePose(P,[-1.1,-1.1,-1.5,1.5,-.95,.95,.12,.2,-.2,-.2,.45,.45,.16],t*1.4),
+ (P,t)=>dancePose(P,[-2.8,-.3,-.15,1.35,-.3,.6,-.4,-.3,-.3,-.5,.2,-.25,.07],t*1.65),
+ (P,t)=>dancePose(P,[-.3,-2.8,-1.4,.15,.6,-.3,.38,.3,-.5,-.2,-.2,.45,.09],t*1.15),
+ (P,t)=>dancePose(P,[-2.2,-2.2,-1.4,1.4,-.5,.5,-.15,.55,-.4,-.4,.3,.3,.11],t*1.95),
+ (P,t)=>dancePose(P,[-1.6,-.4,-1.5,.8,.8,-.5,.25,-.15,-.2,-.45,-.4,.2,.1],t*.75),
+ (P,t)=>dancePose(P,[-.4,-2.5,-.2,1.45,-.6,.7,-.3,.15,-.5,-.15,.45,-.2,.08],t*2.05),
+ (P,t)=>dancePose(P,[-2.5,-2.5,-1.5,1.5,-.2,.2,.4,-.25,-.2,-.2,.15,.15,.13],t*1.45),
+ (P,t)=>dancePose(P,[-.8,-2.8,-1.3,.1,-.7,.45,.12,.35,-.5,-.2,.4,-.2,.06],t*1.75),
+ (P,t)=>dancePose(P,[-2.8,-.8,-.2,1.3,.55,-.65,-.2,-.45,-.2,-.5,-.2,.4,.1],t*1.05),
+ (P,t)=>dancePose(P,[-1.3,-2.7,-.5,1.35,-.35,.35,.32,.2,-.45,-.45,.25,.25,.12],t*2.2),
+ (P,t)=>dancePose(P,[-2.7,-.25,-1.3,.15,.9,-.4,-.12,.4,-.15,-.5,-.5,.15,.07],t*1.6),
+ (P,t)=>dancePose(P,[-.2,-2.7,-1.5,.2,-.4,.8,.2,-.3,-.5,-.1,.2,-.5,.1],t*.9),
+ (P,t)=>dancePose(P,[-2.4,-1.1,-.9,1.4,-.7,.25,-.35,.15,-.4,-.25,.5,-.1,.08],t*1.85),
+ (P,t)=>dancePose(P,[-1.0,-2.4,-1.4,.4,.45,-.75,.4,-.2,-.2,-.5,-.15,.45,.12],t*1.25),
+ (P,t)=>dancePose(P,[-2.8,-2.8,-1.45,1.45,-.6,.6,.08,.1,-.5,-.5,.3,.3,.15],t*2.4)
+];
+window.animChar=function(c,dt){
  const id=Number(c.em)||0;
- // Moving cancels the emote; only the local player sends the stop event.
  if(id>0&&c.spd>0.22){
-   c.em=0;c.emT=0;
-   if(typeof player!=='undefined'&&c===player&&typeof nr!=='undefined'&&nr&&nr.presence)
-     nr.presence({ek:0,ec:Date.now()}).catch(()=>{});
+  c.em=0;c.emT=0;
+  if(typeof player!=='undefined'&&c===player&&typeof nr!=='undefined'&&nr&&nr.presence)
+   nr.presence({ek:0,ec:Date.now()}).catch(()=>{});
  }
  baseAnim(c,dt);
  const dance=Number(c.em)||0;if(dance<1||dance>30||!c.alive)return;
- const p=c.parts,t=(Number(c.emT)||0)*Math.PI*2;
- const a=Math.sin(t),b=Math.cos(t),q=Math.sin(2*t),r=Math.cos(2*t),u=Math.sin(3*t);
- const arms=(lx,rx,lz=0,rz=0)=>{p.armL.rotation.set(lx,0,lz);p.armR.rotation.set(rx,0,rz)};
- const legs=(lx,rx,lz=0,rz=0)=>{p.legL.rotation.set(lx,0,lz);p.legR.rotation.set(rx,0,rz)};
- switch(dance){
- case 1: {const cross=Math.sin(t*2.4);arms(-1.25+cross*.3,-1.25-cross*.3,cross>.0?-1.25:.55,cross>.0?.55:1.25);legs(q*.22,-q*.22);p.head.rotation.z=.12*cross;break;}
- case 2: {const up=Math.sin(t*2)>0;arms(-.25,-.25,up?-1.45:.25,up?-.25:1.45);legs(.08,-.08);p.head.rotation.y=.08*a;break;}
- case 3: arms(-2.65,-.55,-.45,1.25);legs(-.12,.12);p.head.rotation.y=.22;p.head.rotation.z=.08*a;break;
- case 4: {const beat=Math.sin(t*2.2),hit=Math.sin(t*4.4);arms(-1.25+beat*.25,-.35-hit*.35,-.9+hit*.35,1.15-hit*.25);legs(-.28+beat*.25,.28-beat*.25);p.head.rotation.z=.16*Math.sin(t*1.1);break;}
- case 5: arms(-.1,-.1,-1.5,1.5);legs(q*.3,-q*.3);p.head.rotation.y=.25*a;break;
- case 6: arms(-2.9,-.2,-.1,1.25);legs(-.65,.2);p.head.rotation.z=-.2;break;
- case 7: arms(-1.2,-2.8,-1.25,.15);legs(.35,-.35);p.head.rotation.y=-.4;break;
- case 8: arms(-2.2,-2.2,-1.4,1.4);legs(-.7,.1);p.head.rotation.x=.2;break;
- case 9: arms(-.8,-2.5,-1.4,.3);legs(q*.65,-q*.2);p.head.rotation.z=.25*a;break;
- case 10: arms(-2.8,-.4,-.2,1.3);legs(.2,-.65);p.head.rotation.y=.5*a;break;
- case 11: arms(-1.4,-1.4,-1.5,1.5);legs(-.1,.1);p.head.rotation.z=.35*q;break;
- case 12: arms(-2.5,-.4,-1.2,.2);legs(-.3,.55);p.head.rotation.x=-.25;break;
- case 13: arms(-.15,-.15,-1.55,1.55);legs(-.4,-.4);p.head.rotation.y=.35*b;break;
- case 14: arms(-2.2,-.8,-.7,1.2);legs(-.75,.5);p.head.rotation.z=-.28*a;break;
- case 15: arms(-.6,-2.7,-1.1,.2);legs(.5,-.5);p.head.rotation.y=.55;break;
- case 16: arms(-2.9,-2.9,-.9,.9);legs(-.2,.2);p.head.rotation.x=.35*a;break;
- case 17: arms(-1.0,-1.0,-1.5,1.5);legs(q*.8,-q*.8);p.head.rotation.z=.18*r;break;
- case 18: arms(-2.6,-.2,-.4,1.5);legs(-.6,.65);p.head.rotation.y=-.5*a;break;
- case 19: arms(-.2,-2.6,-1.5,.4);legs(.65,-.6);p.head.rotation.y=.5*a;break;
- case 20: arms(-1.8,-.3,-1.4,.6);legs(-.2,.7);p.head.rotation.z=.4;break;
- case 21: arms(-2.4,-2.4,-1.5,1.5);legs(-.9,.4);p.head.rotation.x=-.3;break;
- case 22: arms(-.4,-2.8,-.2,1.4);legs(q*.35,-q*.35);p.head.rotation.z=.35*q;break;
- case 23: arms(-2.8,-.8,-1.3,.1);legs(-.45,.45);p.head.rotation.y=-.6;break;
- case 24: arms(-1.2,-2.7,-.4,1.4);legs(.2,-.7);p.head.rotation.x=.35;break;
- case 25: arms(-2.0,-2.0,-1.5,1.5);legs(-.1,.8);p.head.rotation.z=-.45;break;
- case 26: arms(-.1,-2.4,-1.4,.2);legs(-.8,.15);p.head.rotation.y=.7*a;break;
- case 27: arms(-2.7,-.1,-.3,1.5);legs(.15,-.8);p.head.rotation.z=.3;break;
- case 28: arms(-1.5,-.5,-1.5,1.5);legs(q*.55,-q*.55);p.head.rotation.x=.2*b;break;
- case 29: arms(-2.9,-1.6,-.8,.8);legs(-.45,.45);p.head.rotation.y=.4*q;break;
- case 30: arms(-2.5,-2.5,-1.5,1.5);legs(-.7,.7);p.head.rotation.z=.25*u;break;
+ const P=c.parts,t=(Number(c.emT)||0)*Math.PI*2;
+ routines[dance-1](P,t);
+ // 4번은 원본 캐릭터의 아바타를 복제한 분신이 옆에서 다른 리듬으로 춤춘다.
+ if(dance===4&&!c.__kkungDoppelMate){
+  const mesh=c.mesh.clone(true),src=[],dst=[];
+  c.mesh.traverse(o=>src.push(o));mesh.traverse(o=>dst.push(o));
+  const map=new Map(src.map((o,i)=>[o,dst[i]])),parts={};
+  for(const key of Object.keys(c.parts))parts[key]=map.get(c.parts[key]);
+  mesh.position.copy(c.pos);c.mesh.parent.add(mesh);
+  c.__kkungDoppelMate={mesh,pos:mesh.position,parts,face:c.face,alive:true,spd:0,ph:0,em:4,emT:c.emT,idx:c.idx+1000};
  }
- // NEON & BEYOND: a matching doppelganger dances beside the player.
-  if(dance===4&&!c.__kkungDoppel){
-    if(!c.__kkungDoppelMate){
-      // Clone the actual rendered character, including its selected animal avatar.
-      const mesh=c.mesh.clone(true),srcNodes=[],cloneNodes=[];
-      c.mesh.traverse(o=>srcNodes.push(o));mesh.traverse(o=>cloneNodes.push(o));
-      const nodeMap=new Map(srcNodes.map((o,i)=>[o,cloneNodes[i]])),parts={};
-      for(const key of Object.keys(c.parts))parts[key]=nodeMap.get(c.parts[key]);
-      mesh.position.copy(c.pos);c.mesh.parent.add(mesh);
-      if(c.nameSpr&&nodeMap.get(c.nameSpr))nodeMap.get(c.nameSpr).visible=false;
-      c.__kkungDoppelMate={mesh,pos:mesh.position,parts,face:c.face,faceT:c.face,alive:true,spd:0,ph:0,em:4,emT:c.emT,idx:c.idx+1000,sv:0};
-    }
-    const mate=c.__kkungDoppelMate;
-    if(mate){
-      const side=1.35,dx=Math.cos(c.face)*side,dz=-Math.sin(c.face)*side;
-      mate.pos.set(c.pos.x+dx,c.pos.y,c.pos.z+dz);
-      mate.face=c.face;mate.faceT=c.face;mate.spd=0;mate.em=4;mate.emT=c.emT;
-      baseAnim(mate,dt);
-      const mp=mate.parts,mt=t+Math.PI*.35,ma=Math.sin(mt*2.2),mh=Math.sin(mt*4.4);
-      mp.armL.rotation.set(-.35-ma*.35,0,-1.2+mh*.3);
-      mp.armR.rotation.set(-1.35+ma*.25,0,.9-mh*.3);
-      mp.legL.rotation.set(.25-ma*.25,0,0);
-      mp.legR.rotation.set(-.25+ma*.25,0,0);
-      mp.head.rotation.z=-.16*Math.sin(mt*1.1);
-      mp.g.rotation.z=-Math.sin(mt*1.7)*.08;
-    }
-  }else if(dance!==4&&c.__kkungDoppelMate){
-    const mate=c.__kkungDoppelMate;
-    if(mate.mesh&&mate.mesh.parent)mate.mesh.parent.remove(mate.mesh);
-    c.__kkungDoppelMate=null;
-  }
-  p.g.rotation.z=Math.sin(t*(1+(dance%5)*.13))*((dance%4)+1)*.045;
- p.g.rotation.y=c.face+Math.sin(t+ dance)*.12;
+ if(dance===4&&c.__kkungDoppelMate){
+  const m=c.__kkungDoppelMate,side=1.35;
+  m.pos.set(c.pos.x+Math.cos(c.face)*side,c.pos.y,c.pos.z-Math.sin(c.face)*side);
+  m.face=c.face;m.spd=0;m.em=4;m.emT=c.emT+.13;
+  baseAnim(m,dt);routines[3](m.parts,t+1.15);
+ }else if(dance!==4&&c.__kkungDoppelMate){
+  const m=c.__kkungDoppelMate;if(m.mesh.parent)m.mesh.parent.remove(m.mesh);c.__kkungDoppelMate=null;
+ }
 };})();
