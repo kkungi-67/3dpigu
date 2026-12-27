@@ -69,12 +69,15 @@ if(typeof baseAnim==='function')window.animChar=function(c,dt){
  }
  // NEON & BEYOND: a matching doppelganger dances beside the player.
   if(dance===4&&!c.__kkungDoppel){
-    if(!c.__kkungDoppelMate&&typeof window.makeChar==='function'){
-      const nm=(c===lobbyMe)?nick:((typeof matchNames!=='undefined'&&matchNames[c.idx])||'');
-      const mate=window.makeChar(c.team,c.idx+1000,c.pos.x,c.pos.z,c.mesh.parent,null,nm);
-      mate.__kkungDoppel=true;mate.spd=0;mate.em=4;mate.emT=c.emT;
-      if(mate.nameSpr)mate.nameSpr.visible=false;
-      c.__kkungDoppelMate=mate;
+    if(!c.__kkungDoppelMate){
+      // Clone the actual rendered character, including its selected animal avatar.
+      const mesh=c.mesh.clone(true),srcNodes=[],cloneNodes=[];
+      c.mesh.traverse(o=>srcNodes.push(o));mesh.traverse(o=>cloneNodes.push(o));
+      const nodeMap=new Map(srcNodes.map((o,i)=>[o,cloneNodes[i]])),parts={};
+      for(const key of Object.keys(c.parts))parts[key]=nodeMap.get(c.parts[key]);
+      mesh.position.copy(c.pos);c.mesh.parent.add(mesh);
+      if(c.nameSpr&&nodeMap.get(c.nameSpr))nodeMap.get(c.nameSpr).visible=false;
+      c.__kkungDoppelMate={mesh,pos:mesh.position,parts,face:c.face,faceT:c.face,alive:true,spd:0,ph:0,em:4,emT:c.emT,idx:c.idx+1000,sv:0};
     }
     const mate=c.__kkungDoppelMate;
     if(mate){
