@@ -43,22 +43,23 @@ const routines=[
  (P,t)=>{const a=Math.sin(t*2.5);P.armL.rotation.set(a>0?-2.8:-.2,0,a>0?-.9:-.15);P.armR.rotation.set(a>0?-.2:-2.8,0,a>0?.15:1.0);P.elL.rotation.x=-.45;P.elR.rotation.x=-.45;P.legL.rotation.x=.16*a;P.legR.rotation.x=-.16*a;P.g.rotation.z=.08*a;P.g.position.y=.04+Math.abs(a)*.04;P.head.rotation.z=-.1*a;},
 // 3 셀카: 팔은 고정하고 고개만 도리도리
 (P,t)=>{P.armL.rotation.set(0,0,0);P.armR.rotation.set(0,0,0);P.head.rotation.x=0;P.head.rotation.y=0.45*Math.sin(t*2);P.head.rotation.z=0;},
- // 4 NEON & BEYOND: 한 손은 얼굴 아래를 가리고, 다른 손은 이마에 댄 채 양발을 번갈아 공중으로 찬다.
+ // 4: 한 손은 사타구니 앞을 확실히 가리고, 다른 손은 이마에 붙인 채 양발을 앞쪽으로 번갈아 찬다.
  (P,t)=>{
   const a=Math.sin(t*2),b=Math.cos(t*2);
-  // 왼손은 사타구니 앞을 가리고, 오른손은 이마에 붙인다.
-  P.armL.rotation.set(-1.35,0,.85);
-  P.armR.rotation.set(-2.7,0,-.85);
-  P.elL.rotation.x=-.45;
-  P.elR.rotation.x=-.55;
-  // 캐릭터가 바라보는 앞쪽으로 왼발, 오른발을 번갈아 뻗어 찬다.
-  P.legL.rotation.x=-.08-Math.max(0,a)*1.15;
-  P.legR.rotation.x=-.08-Math.max(0,-a)*1.15;
-  P.knL.rotation.x=Math.max(0,a)*.45;
-  P.knR.rotation.x=Math.max(0,-a)*.45;
-  P.head.rotation.set(.08,0,.04*b);
-  P.g.rotation.z=.045*b;
-  P.g.position.y=.04+Math.abs(a)*.055;
+  // 왼팔을 몸 중앙으로 모아 아래쪽(사타구니 앞)을 가린다.
+  P.armL.rotation.set(-1.45,0,1.18);
+  P.elL.rotation.set(-.9,0,.45);
+  // 오른팔은 위로 들어 올려 손이 이마 앞에 오게 한다.
+  P.armR.rotation.set(-2.45,0,-.9);
+  P.elR.rotation.set(-1.05,0,-.35);
+  // 발끝이 캐릭터 앞(+Z)을 향하도록 무릎을 번갈아 펴며 찬다.
+  P.legL.rotation.set(-.12-Math.max(0,a)*1.35,0,0);
+  P.legR.rotation.set(-.12-Math.max(0,-a)*1.35,0,0);
+  P.knL.rotation.x=Math.max(0,a)*.25;
+  P.knR.rotation.x=Math.max(0,-a)*.25;
+  P.head.rotation.set(0,0,0);
+  P.g.rotation.z=.025*b;
+  P.g.position.y=.04+Math.abs(a)*.045;
  },
  (P,t)=>dancePose(P,[-.25,-2.7,-1.45,.2,.5,-.45,-.2,-.2,-.2,-.5,-.1,.35,.08],t*1.7),
  (P,t)=>dancePose(P,[-2.6,-2.4,-.35,.35,-.7,.35,.05,.25,-.5,-.5,.45,-.1,.13],t*1.1),
