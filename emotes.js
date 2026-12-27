@@ -46,9 +46,9 @@ const routines=[
  // 4: 한 손은 사타구니 앞을 확실히 가리고, 다른 손은 이마에 붙인 채 양발을 앞쪽으로 번갈아 찬다.
  (P,t)=>{
   const a=Math.sin(t*2),b=Math.cos(t*2);
-  // 왼팔을 몸 중앙으로 모아 아래쪽(사타구니 앞)을 가린다.
-  P.armL.rotation.set(-1.45,0,1.18);
-  P.elL.rotation.set(-.9,0,.45);
+  // 왼팔 윗부분을 몸 중앙으로 가로질러 보내고, 팔꿈치를 살짝 접어 손이 몸 앞 아래쪽에 닿게 한다.
+  P.armL.rotation.set(0,0,1.0);
+  P.elL.rotation.set(0,0,-.35);
   // 오른팔은 위로 들어 올려 손이 이마 앞에 오게 한다.
   P.armR.rotation.set(-2.45,0,-.9);
   P.elR.rotation.set(-1.05,0,-.35);
