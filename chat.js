@@ -4,37 +4,39 @@
   const $=id=>document.getElementById(id);
   const panel=document.createElement('div');
   panel.id='kkungChat';
-  panel.style.cssText='position:fixed;left:12px;bottom:12px;z-index:30;width:min(310px,calc(100vw - 24px));font:14px system-ui,sans-serif;color:#fff;background:#172033ee;border:1px solid #ffffff35;border-radius:14px;box-shadow:0 5px 22px #0005;overflow:hidden';
+  panel.style.cssText='position:fixed;right:12px;top:62px;z-index:10001;width:min(310px,calc(100vw - 24px));font:14px system-ui,sans-serif;color:#fff;background:#172033f5;border:1px solid #ffffff35;border-radius:14px;box-shadow:0 5px 22px #0005;overflow:hidden;display:none';
   const chatLayout=document.createElement('style');
-  chatLayout.textContent='@media(max-width:700px){#kkungChat{left:auto!important;right:10px!important;top:10px!important;bottom:auto!important;width:min(255px,calc(100vw - 20px))!important}#kcMessages{height:88px!important}}';
+  chatLayout.textContent='@media(max-width:700px){#kkungChat{right:10px!important;top:58px!important;left:auto!important;bottom:auto!important;width:min(270px,calc(100vw - 20px))!important}#kcMessages{height:100px!important}}';
   document.head.appendChild(chatLayout);
   panel.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;background:#263653"><b style="flex:1">💬 실시간 채팅</b><button id="kcHide" type="button" style="border:0;border-radius:7px;padding:4px 9px">접기</button></div><div id="kcBody"><div id="kcMessages" role="log" aria-live="polite" style="height:150px;overflow:auto;padding:8px;font-size:13px;line-height:1.5"><div style="opacity:.75">채팅 연결 중...</div></div><form id="kcForm" style="display:flex;gap:5px;padding:7px;border-top:1px solid #ffffff25"><input id="kcInput" maxlength="120" autocomplete="off" placeholder="메시지 입력 (최대 120자)" style="min-width:0;flex:1;border:0;border-radius:8px;padding:9px"><button type="submit" style="border:0;border-radius:8px;padding:0 12px;font-weight:700">전송</button></form><div style="padding:0 9px 8px;font-size:10px;opacity:.7">개인정보·전화번호·학교·비밀번호는 채팅에 쓰지 마!</div></div>';
+  const toggle=document.createElement('button');
+  toggle.id='kkungChatToggle';toggle.type='button';toggle.textContent='💬 채팅';
+  toggle.style.cssText='position:fixed;right:12px;top:12px;z-index:10002;border:0;border-radius:999px;padding:10px 16px;background:#263653;color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 3px 12px #0004;cursor:pointer';
+  document.body.appendChild(toggle);
   document.body.appendChild(panel);
-  // 휴대폰에서는 조이스틱을 가리지 않도록 채팅창을 처음엔 접어 둔다.
-  if(window.matchMedia('(max-width: 700px)').matches){
-    $('kcBody').style.display='none';
-    $('kcHide').textContent='열기';
-  }
-  $('kcHide').onclick=()=>{const b=$('kcBody');const hide=b.style.display!=='none';b.style.display=hide?'none':'block';$('kcHide').textContent=hide?'열기':'접기'};
+  toggle.addEventListener('click',()=>{const open=panel.style.display!=='none';panel.style.display=open?'none':'block';toggle.textContent=open?'💬 채팅':'✖ 닫기';});
+  $('kcHide').onclick=()=>{panel.style.display='none';toggle.textContent='💬 채팅'};
   // 채팅 입력 중에는 게임의 이동/시점 키 처리기가 키를 받지 않도록 막아 줘.
   const chatInput=()=>$('kcInput');
+  const movementKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d','W','A','S','D'];
+  function clearMovementKeys(){
+    try{if(typeof keys!=='undefined'&&keys)for(const k of Object.keys(keys))keys[k]=false}catch{}
+    try{if(typeof keyState!=='undefined'&&keyState)for(const k of Object.keys(keyState))keyState[k]=false}catch{}
+  }
   window.addEventListener('keydown',e=>{
-    if(document.activeElement===chatInput()){
+    if(panel.contains(e.target)||e.target===toggle||document.activeElement===chatInput()){
       e.stopImmediatePropagation();
-      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d','W','A','S','D'].includes(e.key))e.preventDefault();
+      if(movementKeys.includes(e.key))e.preventDefault();
+      clearMovementKeys();
     }
   },true);
   window.addEventListener('keyup',e=>{
-    if(document.activeElement===chatInput())e.stopImmediatePropagation();
+    if(panel.contains(e.target)||e.target===toggle||document.activeElement===chatInput()){
+      e.stopImmediatePropagation();clearMovementKeys();
+    }
   },true);
-  chatInput().addEventListener('focus',()=>{
-    try{if(typeof keys!=='undefined')for(const k of Object.keys(keys))keys[k]=false}catch{}
-    // 입력창에 포커스가 들어오면 게임에 남아 있을 수 있는 이동 키 상태도 초기화한다.
-    window.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));
-    window.dispatchEvent(new KeyboardEvent('keyup',{key:'a',bubbles:true}));
-    window.dispatchEvent(new KeyboardEvent('keyup',{key:'s',bubbles:true}));
-    window.dispatchEvent(new KeyboardEvent('keyup',{key:'d',bubbles:true}));
-  });
+  chatInput().addEventListener('focus',clearMovementKeys);
+  chatInput().addEventListener('blur',clearMovementKeys);
 
   // 캐릭터 머리 위에 잠깐 표시되는 3D 말풍선.
   const bubbleChars=new Set();
