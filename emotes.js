@@ -46,10 +46,11 @@ const routines=[
  // 4 NEON & BEYOND: 한 손은 얼굴 아래를 가리고, 다른 손은 이마에 댄 채 양발을 번갈아 공중으로 찬다.
  (P,t)=>{
   const a=Math.sin(t*2),b=Math.cos(t*2);
-  P.armL.rotation.set(-1.35,0,-.95);
-  P.armR.rotation.set(-2.75,0,.85);
-  P.elL.rotation.x=-.35;
-  P.elR.rotation.x=-.25;
+  // 왼손은 사타구니 앞을 가리고, 오른손은 이마에 붙인다.
+  P.armL.rotation.set(-1.35,0,.85);
+  P.armR.rotation.set(-2.7,0,-.85);
+  P.elL.rotation.x=-.45;
+  P.elR.rotation.x=-.55;
   // 캐릭터가 바라보는 앞쪽으로 왼발, 오른발을 번갈아 뻗어 찬다.
   P.legL.rotation.x=-.08-Math.max(0,a)*1.15;
   P.legR.rotation.x=-.08-Math.max(0,-a)*1.15;
