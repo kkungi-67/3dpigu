@@ -90,6 +90,7 @@ const routines=[
 ];
 window.animChar=function(c,dt){
  const id=Number(c.em)||0;
+ if(id!==4&&c.__kkungDoppelMate){const m=c.__kkungDoppelMate;if(m.mesh.parent)m.mesh.parent.remove(m.mesh);c.__kkungDoppelMate=null;}
  if(id>0&&c.spd>0.22){
   c.em=0;c.emT=0;
   if(typeof player!=='undefined'&&c===player&&typeof nr!=='undefined'&&nr&&nr.presence)
@@ -99,21 +100,6 @@ window.animChar=function(c,dt){
  const dance=Number(c.em)||0;if(dance<1||dance>30||!c.alive)return;
  const P=c.parts,t=(Number(c.emT)||0)*Math.PI*2;
  routines[dance-1](P,t);
- // 4번은 원본 캐릭터의 아바타를 복제한 분신이 옆에서 다른 리듬으로 춤춘다.
- if(dance===4&&!c.__kkungDoppelMate){
-  const mesh=c.mesh.clone(true),src=[],dst=[];
-  c.mesh.traverse(o=>src.push(o));mesh.traverse(o=>dst.push(o));
-  const map=new Map(src.map((o,i)=>[o,dst[i]])),parts={};
-  for(const key of Object.keys(c.parts))parts[key]=map.get(c.parts[key]);
-  mesh.position.copy(c.pos);c.mesh.parent.add(mesh);
-  c.__kkungDoppelMate={mesh,pos:mesh.position,parts,face:c.face,alive:true,spd:0,ph:0,em:4,emT:c.emT,idx:c.idx+1000};
- }
- if(dance===4&&c.__kkungDoppelMate){
-  const m=c.__kkungDoppelMate,side=1.35;
-  m.pos.set(c.pos.x+Math.cos(c.face)*side,c.pos.y,c.pos.z-Math.sin(c.face)*side);
-  m.face=c.face;m.spd=0;m.em=4;m.emT=c.emT+.13;
-  baseAnim(m,dt);routines[3](m.parts,t+1.15);
- }else if(dance!==4&&c.__kkungDoppelMate){
-  const m=c.__kkungDoppelMate;if(m.mesh.parent)m.mesh.parent.remove(m.mesh);c.__kkungDoppelMate=null;
- }
+
+
 };})();
