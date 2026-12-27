@@ -43,7 +43,21 @@ const routines=[
  (P,t)=>{const a=Math.sin(t*2.5);P.armL.rotation.set(a>0?-2.8:-.2,0,a>0?-.9:-.15);P.armR.rotation.set(a>0?-.2:-2.8,0,a>0?.15:1.0);P.elL.rotation.x=-.45;P.elR.rotation.x=-.45;P.legL.rotation.x=.16*a;P.legR.rotation.x=-.16*a;P.g.rotation.z=.08*a;P.g.position.y=.04+Math.abs(a)*.04;P.head.rotation.z=-.1*a;},
 // 3 셀카: 팔은 고정하고 고개만 도리도리
 (P,t)=>{P.armL.rotation.set(0,0,0);P.armR.rotation.set(0,0,0);P.head.rotation.x=0;P.head.rotation.y=0.45*Math.sin(t*2);P.head.rotation.z=0;},
- (P,t)=>dancePose(P,[-1.5,-.35,-1.25,1.0,-.35,.4,.28,.18,-.4,-.2,.2,-.15,.1],t*1.25),
+ // 4 NEON & BEYOND: 한 손은 얼굴 아래를 가리고, 다른 손은 이마에 댄 채 양발을 번갈아 공중으로 찬다.
+ (P,t)=>{
+  const a=Math.sin(t*2),b=Math.cos(t*2);
+  P.armL.rotation.set(-1.35,0,-.95);
+  P.armR.rotation.set(-2.75,0,.85);
+  P.elL.rotation.x=-.35;
+  P.elR.rotation.x=-.25;
+  P.legL.rotation.x=.18+Math.max(0,a)*.95;
+  P.legR.rotation.x=.18+Math.max(0,-a)*.95;
+  P.knL.rotation.x=-Math.max(0,a)*.35;
+  P.knR.rotation.x=-Math.max(0,-a)*.35;
+  P.head.rotation.set(.08,0,.04*b);
+  P.g.rotation.z=.045*b;
+  P.g.position.y=.04+Math.abs(a)*.055;
+ },
  (P,t)=>dancePose(P,[-.25,-2.7,-1.45,.2,.5,-.45,-.2,-.2,-.2,-.5,-.1,.35,.08],t*1.7),
  (P,t)=>dancePose(P,[-2.6,-2.4,-.35,.35,-.7,.35,.05,.25,-.5,-.5,.45,-.1,.13],t*1.1),
  (P,t)=>dancePose(P,[-1.0,-2.8,-1.2,.15,.3,-.65,.35,-.35,-.25,-.45,.1,.4,.05],t*.8),
