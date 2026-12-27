@@ -43,18 +43,20 @@ const routines=[
  (P,t)=>{const a=Math.sin(t*2.5);P.armL.rotation.set(a>0?-2.8:-.2,0,a>0?-.9:-.15);P.armR.rotation.set(a>0?-.2:-2.8,0,a>0?.15:1.0);P.elL.rotation.x=-.45;P.elR.rotation.x=-.45;P.legL.rotation.x=.16*a;P.legR.rotation.x=-.16*a;P.g.rotation.z=.08*a;P.g.position.y=.04+Math.abs(a)*.04;P.head.rotation.z=-.1*a;},
 // 3 셀카: 팔은 고정하고 고개만 도리도리
 (P,t)=>{P.armL.rotation.set(0,0,0);P.armR.rotation.set(0,0,0);P.head.rotation.x=0;P.head.rotation.y=0.45*Math.sin(t*2);P.head.rotation.z=0;},
- // 4: 한 손은 사타구니 앞을 확실히 가리고, 다른 손은 이마에 붙인 채 양발을 앞쪽으로 번갈아 찬다.
+ // 4: 왼손은 몸 앞 아래쪽, 오른손은 이마. 발은 앞쪽으로 번갈아 찬다.
  (P,t)=>{
   const a=Math.sin(t*2),b=Math.cos(t*2);
-  // 왼팔을 몸 앞(+Z)으로 충분히 빼고, 안쪽으로 접어 아래 배 앞에 손이 오게 한다.
-  P.armL.rotation.set(-1.15,0,1.05);
-  P.elL.rotation.set(-.85,0,.55);
-  // 오른팔은 위로 들어 올려 손이 이마 앞에 오게 한다.
-  P.armR.rotation.set(-2.45,0,-.9);
-  P.elR.rotation.set(-1.05,0,-.35);
-  // 발끝이 캐릭터 앞(+Z)을 향하도록 무릎을 번갈아 펴며 찬다.
-  P.legL.rotation.set(-.12-Math.max(0,a)*1.35,0,0);
-  P.legR.rotation.set(-.12-Math.max(0,-a)*1.35,0,0);
+  // 왼쪽 어깨 자체를 몸 중앙과 앞쪽으로 옮긴 뒤 팔꿈치를 접어 손을 허리 아래 앞에 둔다.
+  P.armL.position.set(-.55,1.8,.18);
+  P.armL.rotation.set(-.65,0,.75);
+  P.elL.rotation.set(-.65,0,.0);
+  // 오른팔은 어깨에서 위쪽·안쪽으로 들어 이마 앞에 오게 한다.
+  P.armR.position.set(.7,2,.08);
+  P.armR.rotation.set(-.45,0,-1.5);
+  P.elR.rotation.set(-.25,0,-1.3);
+  // 양발을 캐릭터 정면으로 번갈아 찬다.
+  P.legL.rotation.set(-.12-Math.max(0,a)*1.25,0,0);
+  P.legR.rotation.set(-.12-Math.max(0,-a)*1.25,0,0);
   P.knL.rotation.x=Math.max(0,a)*.25;
   P.knR.rotation.x=Math.max(0,-a)*.25;
   P.head.rotation.set(0,0,0);
