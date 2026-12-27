@@ -42,7 +42,7 @@ const routines=[
  // 2 야채: 양팔을 번갈아 위아래로 크게
  (P,t)=>{const a=Math.sin(t*2.5);P.armL.rotation.set(a>0?-2.8:-.2,0,a>0?-.9:-.15);P.armR.rotation.set(a>0?-.2:-2.8,0,a>0?.15:1.0);P.elL.rotation.x=-.45;P.elR.rotation.x=-.45;P.legL.rotation.x=.16*a;P.legR.rotation.x=-.16*a;P.g.rotation.z=.08*a;P.g.position.y=.04+Math.abs(a)*.04;P.head.rotation.z=-.1*a;},
  // 3 셀카: 팔을 카메라처럼 들고 고개 각도와 무릎 포즈 교대
- (P,t)=>{P.head rotation.y = 5 P.head rotation.y = -5},
+ (P,t)=>{const a=Math.sin(t*2);P.armL.rotation.set(-1.1,0,-.7);P.armR.rotation.set(-1.1,0,.7);P.head.rotation.y=.25*a;P.legL.rotation.x=.12*a;P.legR.rotation.x=-.12*a;P.g.rotation.z=.06*a;},
  (P,t)=>dancePose(P,[-1.5,-.35,-1.25,1.0,-.35,.4,.28,.18,-.4,-.2,.2,-.15,.1],t*1.25),
  (P,t)=>dancePose(P,[-.25,-2.7,-1.45,.2,.5,-.45,-.2,-.2,-.2,-.5,-.1,.35,.08],t*1.7),
  (P,t)=>dancePose(P,[-2.6,-2.4,-.35,.35,-.7,.35,.05,.25,-.5,-.5,.45,-.1,.13],t*1.1),
