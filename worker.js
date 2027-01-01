@@ -138,6 +138,19 @@ async function api(req, res, url) {
       });
     }
 
+    if (url.pathname.startsWith("/api/shop/")) {
+      const user = await currentUser(req);
+      if (!user) return json(res, 401, { error: "로그인이 필요해." });
+      await d1(`CREATE TABLE IF NOT EXISTS shop_state (user_id INTEGER PRIMARY KEY, coins INTEGER NOT NULL DEFAULT 0, last_daily TEXT, selected_trail TEXT NOT NULL DEFAULT 'strawberry')`);
+      const developer = user.username === "kkungi";
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      await d1("INSERT OR IGNORE INTO shop_state (user_id,coins,selected_trail) VALUES (?,0,'strawberry')", [user.id]);
+      if (url.pathname === "/api/shop/state" && req.method === "GET") { const row=await first("SELECT coins,last_daily,selected_trail FROM shop_state WHERE user_id=?",[user.id]); return json(res,200,{developer,coins:row.coins,claimedToday:row.last_daily===today,selectedTrail:row.selected_trail}); }
+      if (url.pathname === "/api/shop/claim" && req.method === "POST") { if(developer)return json(res,200,{developer:true,coins:0,claimedToday:true,selectedTrail:"l",awarded:false}); const rows=await d1("UPDATE shop_state SET coins=coins+100,last_daily=? WHERE user_id=? AND (last_daily IS NULL OR last_daily<>?) RETURNING coins,last_daily,selected_trail",[today,user.id,today]); const row=rows[0]||await first("SELECT coins,last_daily,selected_trail FROM shop_state WHERE user_id=?",[user.id]); return json(res,200,{developer:false,coins:row.coins,claimedToday:row.last_daily===today,selectedTrail:row.selected_trail,awarded:rows.length>0}); }
+      if (url.pathname === "/api/shop/select" && req.method === "POST") { const data=await readBody(req);const trail=data&&data.trail;if(!["none","strawberry","l"].includes(trail))return json(res,400,{error:"트레일 선택이 올바르지 않아."});if(trail==="l"&&!developer)return json(res,403,{error:"L을 가져가 트레일은 개발자 전용이야."});await d1("UPDATE shop_state SET selected_trail=? WHERE user_id=?",[trail,user.id]);const row=await first("SELECT coins,last_daily FROM shop_state WHERE user_id=?",[user.id]);return json(res,200,{developer,coins:row.coins,claimedToday:row.last_daily===today,selectedTrail:trail}); }
+      return json(res,405,{error:"지원하지 않는 상점 요청이야."});
+    }
+
     if (url.pathname === "/api/logout" && req.method === "POST") {
       const token = cookie(req);
       if (token)
@@ -363,7 +376,7 @@ function staticFile(req, res, url) {
         html = html.replace('    room.onPeers(ch=>{lobbyPeers=ch.peers;', '    window.__kkungChatSetRoom("lobby",nick);\n    room.onPeers(ch=>{lobbyPeers=ch.peers;');
         html = html.replace('  try{nr=await room.join(id)}catch(e)', '  try{nr=await room.join(id);window.__kkungChatSetRoom(id,nick)}catch(e)');
         html = html.replace('function toLobby(){', 'function toLobby(){window.__kkungChatSetRoom("lobby",nick);');
-        html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n<script src=\"/chat.js\"></script>\n<script src=\"/emotes.js\"></script>\n<script src=\"/sfx.js\"></script>\n</body>");
+        html = html.replace("</body>", nicknameUi + "\n<script src=\"/avatar.js\"></script>\n<script src=\"/chat.js\"></script>\n<script src=\"/emotes.js\"></script>\n<script src=\"/sfx.js\"></script>\n<script src=\"/shop.js\"></script>\n</body>");
         res.end(html);
       });
       return;
