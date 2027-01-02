@@ -11,7 +11,7 @@
     if(c.__kkungAvatar===type)return;
     if(c.__kkungDecor){c.parts.g.remove(c.__kkungDecor);c.__kkungDecor=null}
     if(c.__kkungOriginalMaterials){
-      for(const [mesh,material] of c.__kkungOriginalMaterials)mesh.material=material;
+      for(const [mesh,material,visible] of c.__kkungOriginalMaterials){mesh.material=material;mesh.visible=visible===undefined?true:visible;}
     }
     c.__kkungAvatar=type;
     if(type==='human')return;
@@ -20,9 +20,8 @@
     c.__kkungOriginalMaterials=[];
     c.parts.g.traverse(obj=>{
       if(obj.isMesh && obj.material){
-        c.__kkungOriginalMaterials.push([obj,obj.material]);
-        obj.material=obj.material.clone();
-        obj.material.color.setHex(fur);
+        c.__kkungOriginalMaterials.push([obj,obj.material,obj.visible]);
+        if(type==='cat'){obj.visible=false;}else{obj.material=obj.material.clone();obj.material.color.setHex(fur);}
       }
     });
     const g=new THREE.Group(),head=c.parts.head;
@@ -31,10 +30,45 @@
     const add=(parent,geo,color,x,y,z,rx=0,ry=0,rz=0)=>{
       const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parent.add(m);return m;
     };
-    // Soft chest patch gives the animal a coat-like silhouette.
-    add(g,new THREE.SphereGeometry(.38,16,12),type==='cat'?0x9da5af:0xd9b991,0,1.48,.265).scale.set(1.05,1.25,.42);
+    // Rounded cat silhouette: hide the old block parts and build soft shapes on the same animated joints.
     if(type==='cat'){
+      const body=add(g,new THREE.SphereGeometry(.57,20,16),0x9aa4b1,0,1.43,0);
+      body.scale.set(.92,1.28,.72);
+      const belly=add(g,new THREE.SphereGeometry(.38,16,12),0xe5e8ec,0,1.40,.29);
+      belly.scale.set(.95,1.15,.35);
       const pink=0xf0a0b6;
+      const limb=(parent,y,furColor,scale)=>{const m=add(parent,new THREE.SphereGeometry(.22,14,12),furColor,0,y,0);m.scale.set(scale[0],scale[1],scale[2]);return m};
+      limb(c.parts.armL,-.28,0x8793a2,[1,1.65,1]);limb(c.parts.armR,-.28,0x8793a2,[1,1.65,1]);
+      limb(c.parts.elL,-.24,0x9aa4b1,[.95,1.5,.95]);limb(c.parts.elR,-.24,0x9aa4b1,[.95,1.5,.95]);
+      limb(c.parts.legL,-.28,0x8793a2,[1.12,1.55,1.05]);limb(c.parts.legR,-.28,0x8793a2,[1.12,1.55,1.05]);
+      limb(c.parts.knL,-.25,0x9aa4b1,[1.05,1.25,1.05]);limb(c.parts.knR,-.25,0x9aa4b1,[1.05,1.25,1.05]);
+      const pawL=add(c.parts.knL,new THREE.SphereGeometry(.19,12,10),0xe5e8ec,0,-.48,.09);pawL.scale.set(1.2,.55,1.35);
+      const pawR=add(c.parts.knR,new THREE.SphereGeometry(.19,12,10),0xe5e8ec,0,-.48,.09);pawR.scale.set(1.2,.55,1.35);
+      const headBall=add(head,new THREE.SphereGeometry(.48,20,16),0xaab3bf,0,.38,.04);headBall.scale.set(1.08,.98,.88);
+      for(const x of [-.25,.25]){
+        add(head,new THREE.ConeGeometry(.19,.43,4),0x8793a2,x,.83,0,0,0,x<0?-.18:.18);
+        add(head,new THREE.ConeGeometry(.105,.27,4),pink,x,.84,.105,0,0,x<0?-.18:.18);
+      }
+      for(const x of [-.17,.17]){
+        add(head,new THREE.SphereGeometry(.085,14,12),0xfff4dc,x,.47,.405);
+        add(head,new THREE.SphereGeometry(.044,12,10),0x273342,x,.47,.45);
+        add(head,new THREE.SphereGeometry(.018,8,8),0xffffff,x-.012,.49,.48);
+      }
+      const muzzle=add(head,new THREE.SphereGeometry(.19,14,12),0xe9edf1,0,.25,.39);muzzle.scale.set(1.35,.72,.7);
+      add(head,new THREE.SphereGeometry(.055,10,8),pink,0,.31,.52);
+      add(head,new THREE.BoxGeometry(.018,.12,.012),0x505966,0,.20,.52);
+      for(const x of [-1,1]){
+        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.34,.30,.46,0,0,x*.08);
+        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.34,.24,.46,0,0,-x*.08);
+      }
+      const tail=new THREE.Group();tail.position.set(0,1.02,-.34);g.add(tail);
+      for(let i=0;i<6;i++){const seg=add(tail,new THREE.SphereGeometry(.13-i*.012,12,10),0x8793a2,0,.10+i*.12,-i*.045);seg.scale.set(1,1.2,1);}
+    }else{
+      // Soft chest patch gives the dog silhouette a coat-like appearance.
+      add(g,new THREE.SphereGeometry(.38,16,12),0xd9b991,0,1.48,.265).scale.set(1.05,1.25,.42);
+    }
+    if(type==='cat'){
+
       for(const x of [-.25,.25]){
         add(head,new THREE.ConeGeometry(.19,.43,4),fur,x,.88,0,0,0,x<0?-.18:.18);
         add(head,new THREE.ConeGeometry(.105,.27,4),pink,x,.89,.105,0,0,x<0?-.18:.18);
