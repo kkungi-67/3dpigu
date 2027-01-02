@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const allowed=['cat','dog','human'];
-  let selected='human';
+  let selected='cat';
   try{const v=localStorage.getItem('kkung_avatar');if(allowed.includes(v))selected=v}catch(e){}
   window.__kkungAvatar=selected;
   const byName=new Map(),created=[];
