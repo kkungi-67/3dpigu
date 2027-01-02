@@ -66,7 +66,7 @@ const routines=[
  (P,t)=>dancePose(P,[-.25,-2.7,-1.45,.2,.5,-.45,-.2,-.2,-.2,-.5,-.1,.35,.08],t*1.7),
  (P,t)=>dancePose(P,[-2.6,-2.4,-.35,.35,-.7,.35,.05,.25,-.5,-.5,.45,-.1,.13],t*1.1),
  (P,t)=>dancePose(P,[-1.0,-2.8,-1.2,.15,.3,-.65,.35,-.35,-.25,-.45,.1,.4,.05],t*.8),
- (P,t)=>dancePose(P,[-2.8,-.2,-.1,1.45,-.25,.55,-.32,.3,-.15,-.5,.35,-.1,.09],t*1.9),
+ (P,t)=>{const a=Math.sin(t*2);P.armL.position.set(-.55,1.8,.18);P.armL.rotation.set(-.65,0,.75);P.elL.rotation.set(-.65,0,0);P.armR.position.set(.78,2.08,.42);P.armR.rotation.set(-.75,0,-1.85);P.elR.rotation.set(-.55,0,-.45);P.legL.rotation.set(-.08-Math.max(0,a)*.5236,0,0);P.legR.rotation.set(-.08-Math.max(0,-a)*.5236,0,0);P.knL.rotation.x=Math.max(0,a)*.08;P.knR.rotation.x=Math.max(0,-a)*.08;P.head.rotation.set(0,0,0);P.g.rotation.z=.025*Math.cos(t*2);P.g.position.y=.04+Math.abs(a)*.035;},
  (P,t)=>dancePose(P,[-.7,-2.7,-1.4,.1,-.6,.1,.2,.5,-.5,-.1,.4,.1,.12],t*1.35),
  (P,t)=>dancePose(P,[-1.8,-1.8,-1.5,1.5,.05,-.05,.42,.1,-.2,-.2,.2,.2,.04],t*2.1),
  (P,t)=>dancePose(P,[-2.9,-.5,-.2,1.2,-.5,.35,-.1,-.4,-.5,-.1,.4,-.2,.1],t*1.55),
