@@ -9,7 +9,7 @@
     if(!c||!c.parts||!c.parts.g||!c.parts.head)return;
     type=allowed.includes(type)?type:'human';
     if(c.__kkungAvatar===type)return;
-    if(c.__kkungDecor){c.parts.g.remove(c.__kkungDecor);c.__kkungDecor=null}
+    if(c.__kkungDecor){c.parts.g.remove(c.__kkungDecor);c.__kkungDecor=null}if(c.__kkungDecorNodes){for(const node of c.__kkungDecorNodes)if(node.parent)node.parent.remove(node);c.__kkungDecorNodes=[]}
     if(c.__kkungOriginalMaterials){
       for(const [mesh,material,visible] of c.__kkungOriginalMaterials){mesh.material=material;mesh.visible=visible===undefined?true:visible;}
     }
@@ -25,10 +25,10 @@
       }
     });
     const g=new THREE.Group(),head=c.parts.head;
-    c.__kkungDecor=g;c.parts.g.add(g);
+    c.__kkungDecor=g;c.parts.g.add(g);c.__kkungDecorNodes=[];
     const mat=color=>new THREE.MeshLambertMaterial({color});
     const add=(parent,geo,color,x,y,z,rx=0,ry=0,rz=0)=>{
-      const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parent.add(m);return m;
+      const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parent.add(m);c.__kkungDecorNodes.push(m);return m;
     };
     // Rounded cat silhouette: hide the old block parts and build soft shapes on the same animated joints.
     if(type==='cat'){
@@ -61,7 +61,7 @@
         add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.34,.30,.46,0,0,x*.08);
         add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.34,.24,.46,0,0,-x*.08);
       }
-      const tail=new THREE.Group();tail.position.set(0,1.02,-.34);g.add(tail);
+      const tail=new THREE.Group();tail.position.set(0,1.02,-.34);g.add(tail);c.__kkungDecorNodes.push(tail);
       for(let i=0;i<6;i++){const seg=add(tail,new THREE.SphereGeometry(.13-i*.012,12,10),0x8793a2,0,.10+i*.12,-i*.045);seg.scale.set(1,1.2,1);}
     }else{
       // Soft chest patch gives the dog silhouette a coat-like appearance.
