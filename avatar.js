@@ -67,27 +67,7 @@
       // Soft chest patch gives the dog silhouette a coat-like appearance.
       add(g,new THREE.SphereGeometry(.38,16,12),0xd9b991,0,1.48,.265).scale.set(1.05,1.25,.42);
     }
-    if(type==='cat'){
-
-      for(const x of [-.25,.25]){
-        add(head,new THREE.ConeGeometry(.19,.43,4),fur,x,.88,0,0,0,x<0?-.18:.18);
-        add(head,new THREE.ConeGeometry(.105,.27,4),pink,x,.89,.105,0,0,x<0?-.18:.18);
-      }
-      add(head,new THREE.SphereGeometry(.36,16,12),fur,0,.39,.24).scale.set(1.02,.93,.55);
-      for(const x of [-.17,.17]){
-        add(head,new THREE.SphereGeometry(.075,12,10),0xf5f1d8,x,.49,.43);
-        add(head,new THREE.SphereGeometry(.035,10,8),0x17202a,x,.49,.49);
-      }
-      add(head,new THREE.SphereGeometry(.055,10,8),pink,0,.30,.49);
-      add(head,new THREE.BoxGeometry(.16,.018,.012),0x30343b,-.25,.29,.48,0,0,-.12);
-      add(head,new THREE.BoxGeometry(.16,.018,.012),0x30343b,.25,.29,.48,0,0,.12);
-      for(const x of [-1,1]){
-        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.30,.31,.47,0,0,x*.10);
-        add(head,new THREE.BoxGeometry(.22,.012,.01),0xe8e8e8,x*.30,.25,.47,0,0,-x*.10);
-      }
-      const tail=new THREE.Group();tail.position.set(0,1.02,-.30);g.add(tail);
-      for(let i=0;i<5;i++)add(tail,new THREE.SphereGeometry(.105-i*.009,10,8),fur,0,.10+i*.14,-i*.04);
-    }else{
+    if(type==='dog'){
       const inner=0xd69a91;
       for(const x of [-.39,.39]){
         add(head,new THREE.SphereGeometry(.18,12,10),fur,x,.39,.015,0,0,x<0?-.35:.35).scale.set(.72,1.5,.65);
