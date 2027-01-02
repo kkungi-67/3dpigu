@@ -59,6 +59,7 @@ const routines=[
 ];
 window.animChar=function(c,dt){
  const id=Number(c.em)||0;
+ if(!c.__kkungArmHome&&c.parts&&c.parts.armL&&c.parts.armR)c.__kkungArmHome={left:c.parts.armL.position.clone(),right:c.parts.armR.position.clone()};
  if(id!==1&&c.__kkungDoppelMate){const m=c.__kkungDoppelMate;if(m.mesh.parent)m.mesh.parent.remove(m.mesh);c.__kkungDoppelMate=null;}
  if(id>0&&c.spd>0.22){
   c.em=0;c.emT=0;
@@ -66,7 +67,9 @@ window.animChar=function(c,dt){
    nr.presence({ek:0,ec:Date.now()}).catch(()=>{});
  }
  baseAnim(c,dt);
- const dance=Number(c.em)||0;if(dance!==1||!c.alive)return;
+ const dance=Number(c.em)||0;
+ if(dance!==1&&c.__kkungArmHome&&c.parts&&c.parts.armL&&c.parts.armR){c.parts.armL.position.copy(c.__kkungArmHome.left);c.parts.armR.position.copy(c.__kkungArmHome.right)}
+ if(dance!==1||!c.alive)return;
  const P=c.parts,t=(Number(c.emT)||0)*Math.PI*2;
  routines[dance-1](P,t);
 
